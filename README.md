@@ -218,3 +218,5 @@ Proprietary software for JobNimbus. All rights reserved.
 
 **Built with ❤️ for roofing contractors who need simple, powerful expense tracking.**
 
+
+

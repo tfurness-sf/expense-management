@@ -282,3 +282,5 @@ Inspired by Venmo's trusted financial interface patterns, our design system prio
 
 *This style guide serves as the foundation for all UI components and interactions in the JobNimbus Expense Management system.*
 
+
+
