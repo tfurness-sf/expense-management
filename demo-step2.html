@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobNimbus Expense Management - Step 2: Receipt Capture Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #FAFAFA;
+            color: #262626;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: white;
+            border-bottom: 1px solid #E5E5E5;
+        }
+        
+        .back-btn {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        .add-btn {
+            background: #3B82F6;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+        
+        .section-subtitle {
+            font-size: 15px;
+            color: #525252;
+            margin-bottom: 24px;
+        }
+        
+        .content {
+            padding: 24px;
+        }
+        
+        .scan-receipt-button {
+            background: white;
+            border: 2px dashed #3B82F6;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .scan-receipt-button:hover {
+            background: #3B82F610;
+        }
+        
+        .scan-icon {
+            font-size: 32px;
+            margin-right: 16px;
+        }
+        
+        .scan-text h3 {
+            color: #3B82F6;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .scan-text p {
+            color: #525252;
+            font-size: 13px;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+        }
+        
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: #D4D4D4;
+        }
+        
+        .divider-text {
+            padding: 0 16px;
+            color: #737373;
+            font-size: 13px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #404040;
+            margin-bottom: 4px;
+        }
+        
+        .form-input {
+            width: 100%;
+            height: 48px;
+            padding: 12px 16px;
+            border: 1px solid #D4D4D4;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px #3B82F620;
+        }
+        
+        .form-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+        
+        .btn-secondary {
+            flex: 1;
+            background: transparent;
+            border: 2px solid #3B82F6;
+            color: #3B82F6;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            flex: 2;
+            background: #3B82F6;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #1E40AF;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: flex-end;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 414px;
+            margin: 0 auto;
+            border-radius: 16px 16px 0 0;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        .close-btn {
+            background: #F5F5F5;
+            border: none;
+            border-radius: 16px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .camera-preview {
+            background: #000;
+            border-radius: 12px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            margin-bottom: 24px;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .camera-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .capture-btn {
+            background: white;
+            border: 4px solid #ccc;
+        }
+        
+        .gallery-btn, .flash-btn {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .receipt-preview {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .receipt-image {
+            width: 100%;
+            height: 200px;
+            background: #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 48px;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            background: #10B981;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .extracted-data {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .data-label {
+            color: #737373;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .data-value {
+            color: #262626;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .demo-note {
+            background: #3B82F620;
+            border: 1px solid #3B82F6;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 16px;
+            text-align: center;
+            color: #1E40AF;
+            font-size: 14px;
+        }
+        
+        .step-indicator {
+            background: #10B981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Demo Note -->
+        <div class="demo-note">
+            📸 <strong>Step 2 Demo: Receipt Capture</strong> - OCR integration with auto-fill functionality
+        </div>
+        
+        <div class="step-indicator">STEP 2: RECEIPT CAPTURE</div>
+        
+        <!-- Header -->
+        <div class="header">
+            <a href="#" class="back-btn">← Cancel</a>
+            <h1 class="title">Add Expense</h1>
+            <div style="width: 60px;"></div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <h2 class="section-title">Add Expense</h2>
+            <p class="section-subtitle">Track expenses and update job profitability</p>
+            
+            <!-- Receipt Capture Option -->
+            <div class="scan-receipt-button" onclick="showCamera()">
+                <div class="scan-icon">📸</div>
+                <div class="scan-text">
+                    <h3>Scan Receipt</h3>
+                    <p>Auto-fill from photo</p>
+                </div>
+            </div>
+            
+            <div class="divider">
+                <div class="divider-line"></div>
+                <div class="divider-text">or enter manually</div>
+                <div class="divider-line"></div>
+            </div>
+            
+            <!-- Manual Form -->
+            <form id="expense-form">
+                <div class="form-group">
+                    <label class="form-label">Job *</label>
+                    <select class="form-input" required>
+                        <option value="">Select job</option>
+                        <option value="job-1" selected>Smith Residence Roof Replacement</option>
+                        <option value="job-2">Johnson Commercial Repair</option>
+                        <option value="job-3">Davis Storm Damage</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Vendor *</label>
+                    <input type="text" class="form-input" id="vendor" placeholder="Enter vendor name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Amount *</label>
+                    <input type="number" class="form-input" id="amount" placeholder="0.00" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select class="form-input" id="category" required>
+                        <option value="">Select category</option>
+                        <option value="materials">🔨 Materials</option>
+                        <option value="labor">👷 Labor</option>
+                        <option value="equipment">🧰 Equipment</option>
+                        <option value="permits">📋 Permits</option>
+                        <option value="fuel">⛽ Fuel</option>
+                        <option value="food">🍕 Food</option>
+                        <option value="other">📦 Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea class="form-input" id="notes" placeholder="Add any additional details..." rows="3"></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Camera Modal -->
+    <div class="modal" id="camera-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Capture Receipt</h3>
+                <button class="close-btn" onclick="hideCamera()">✕</button>
+            </div>
+            
+            <div class="camera-preview">
+                📸
+            </div>
+            
+            <div class="camera-controls">
+                <button class="camera-btn gallery-btn">📁</button>
+                <button class="camera-btn capture-btn" onclick="captureReceipt()"></button>
+                <button class="camera-btn flash-btn">⚡</button>
+            </div>
+            
+            <p style="text-align: center; color: #737373; font-size: 13px;">
+                Position receipt within frame and tap to capture
+            </p>
+        </div>
+    </div>
+    
+    <!-- Receipt Review Modal -->
+    <div class="modal" id="review-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Receipt</h3>
+                <button class="close-btn" onclick="hideReview()">✕</button>
+            </div>
+            
+            <div class="receipt-preview">
+                <div class="receipt-image">🧾</div>
+                <div class="confidence-badge">High Confidence (92%)</div>
+                
+                <div class="extracted-data">
+                    <h4 style="margin-bottom: 12px; color: #262626;">Extracted Information</h4>
+                    <div class="data-item">
+                        <span class="data-label">Vendor:</span>
+                        <span class="data-value">Home Depot</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Total:</span>
+                        <span class="data-value">$127.45</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Date:</span>
+                        <span class="data-value">Today</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Items:</span>
+                        <span class="data-value">3 items detected</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pre-filled Form -->
+            <form id="review-form">
+                <div class="form-group">
+                    <label class="form-label">Job *</label>
+                    <select class="form-input" required>
+                        <option value="job-1" selected>Smith Residence Roof Replacement</option>
+                        <option value="job-2">Johnson Commercial Repair</option>
+                        <option value="job-3">Davis Storm Damage</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Vendor *</label>
+                    <input type="text" class="form-input" value="Home Depot" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Amount *</label>
+                    <input type="number" class="form-input" value="127.45" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select class="form-input" required>
+                        <option value="materials" selected>🔨 Materials</option>
+                        <option value="labor">👷 Labor</option>
+                        <option value="equipment">🧰 Equipment</option>
+                        <option value="permits">📋 Permits</option>
+                        <option value="fuel">⛽ Fuel</option>
+                        <option value="food">🍕 Food</option>
+                        <option value="other">📦 Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea class="form-input" rows="3">Roofing supplies: nails, shingles, safety equipment</textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn-secondary" onclick="hideReview()">Retake Photo</button>
+                    <button type="submit" class="btn-primary" onclick="saveFromReceipt()">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function showCamera() {
+            document.getElementById('camera-modal').classList.add('show');
+        }
+        
+        function hideCamera() {
+            document.getElementById('camera-modal').classList.remove('show');
+        }
+        
+        function captureReceipt() {
+            // Simulate capture delay
+            setTimeout(() => {
+                hideCamera();
+                showReview();
+            }, 1000);
+        }
+        
+        function showReview() {
+            document.getElementById('review-modal').classList.add('show');
+        }
+        
+        function hideReview() {
+            document.getElementById('review-modal').classList.remove('show');
+        }
+        
+        function saveFromReceipt() {
+            alert(`✅ Expense created from receipt!\n\nHome Depot: $127.45\n📸 Receipt attached\n🤖 Auto-filled with OCR\n\nProfit margin updated: 43.3% → 42.4%`);
+            hideReview();
+        }
+        
+        // Close modals when clicking outside
+        document.getElementById('camera-modal').addEventListener('click', function(e) {
+            if (e.target === this) hideCamera();
+        });
+        
+        document.getElementById('review-modal').addEventListener('click', function(e) {
+            if (e.target === this) hideReview();
+        });
+        
+        // Handle manual form submission
+        document.getElementById('expense-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const vendor = document.getElementById('vendor').value;
+            const amount = document.getElementById('amount').value;
+            
+            if (!vendor || !amount) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            alert(`✅ Manual expense added!\n\n${vendor}: $${amount}\nProfit margin updated!`);
+        });
+        
+        console.log('Step 2 Demo: Try clicking "Scan Receipt" to see the OCR workflow!');
+    </script>
+</body>
+</html>
+

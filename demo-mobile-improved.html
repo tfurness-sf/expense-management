@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobNimbus Expense Management - Mobile UI Improved</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #FAFAFA;
+            color: #262626;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Mobile-first touch targets */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .touch-target-large {
+            min-height: 56px;
+            min-width: 56px;
+        }
+        
+        /* Header with proper spacing */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: white;
+            border-bottom: 1px solid #E5E5E5;
+            /* iOS safe area consideration */
+            padding-top: max(16px, env(safe-area-inset-top, 16px));
+        }
+        
+        .back-btn {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px;
+            margin: -8px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .back-btn:active {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        .add-btn {
+            background: #3B82F6;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+        
+        .add-btn:active {
+            background: #1E40AF;
+            transform: scale(0.98);
+        }
+        
+        .content {
+            padding: 24px 16px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+        
+        .section-subtitle {
+            font-size: 15px;
+            color: #525252;
+            margin-bottom: 24px;
+        }
+        
+        /* Improved scan receipt button */
+        .scan-receipt-button {
+            background: white;
+            border: 2px dashed #3B82F6;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        
+        .scan-receipt-button:active {
+            background: rgba(59, 130, 246, 0.05);
+            transform: scale(0.99);
+        }
+        
+        .scan-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            color: #3B82F6;
+            font-size: 20px;
+        }
+        
+        .scan-text h3 {
+            color: #3B82F6;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .scan-text p {
+            color: #525252;
+            font-size: 13px;
+        }
+        
+        /* Better form styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #404040;
+            margin-bottom: 6px;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 16px;
+            border: 1px solid #D4D4D4;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Category badges with proper icons */
+        .category-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #F0F0F0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            min-height: 64px;
+        }
+        
+        .category-item:active {
+            background-color: #F8F9FA;
+        }
+        
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 18px;
+        }
+        
+        .category-materials { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+        .category-labor { background: rgba(6, 182, 212, 0.1); color: #06B6D4; }
+        .category-equipment { background: rgba(249, 115, 22, 0.1); color: #F97316; }
+        .category-permits { background: rgba(132, 204, 22, 0.1); color: #84CC16; }
+        .category-fuel { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+        .category-food { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+        .category-other { background: rgba(107, 114, 128, 0.1); color: #6B7280; }
+        
+        /* Improved buttons */
+        .btn-primary, .btn-secondary {
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3B82F6;
+            color: white;
+            flex: 2;
+            box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:active {
+            background: #1E40AF;
+            transform: scale(0.98);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #3B82F6;
+            color: #3B82F6;
+            flex: 1;
+        }
+        
+        .btn-secondary:active {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        /* Expense cards with better visual hierarchy */
+        .expense-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #E5E5E5;
+            transition: all 0.2s ease;
+        }
+        
+        .expense-card:active {
+            transform: scale(0.99);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .expense-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .vendor-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 4px;
+        }
+        
+        .expense-amount {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'SF Mono', Consolas, Monaco, monospace;
+            color: #3B82F6;
+        }
+        
+        /* Modal improvements */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: flex-end;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 414px;
+            margin: 0 auto;
+            border-radius: 16px 16px 0 0;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            animation: slideUp 0.3s ease-out forwards;
+        }
+        
+        @keyframes slideUp {
+            to { transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .close-btn {
+            background: #F5F5F5;
+            border: none;
+            border-radius: 16px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .close-btn:active {
+            background: #E5E5E5;
+            transform: scale(0.95);
+        }
+        
+        /* Camera interface improvements */
+        .camera-preview {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            border-radius: 12px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .camera-guide {
+            border: 2px dashed rgba(255,255,255,0.5);
+            width: 80%;
+            height: 70%;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 16px;
+        }
+        
+        .camera-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s ease;
+        }
+        
+        .camera-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .capture-btn {
+            background: white;
+            border: 4px solid #ccc;
+            width: 72px;
+            height: 72px;
+            border-radius: 36px;
+        }
+        
+        .gallery-btn, .flash-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        /* Demo improvements */
+        .demo-note {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid #3B82F6;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px;
+            text-align: center;
+            color: #1E40AF;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .step-indicator {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 16px;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Responsive improvements */
+        @media (max-width: 375px) {
+            .content { padding: 16px 12px; }
+            .scan-receipt-button { padding: 20px; }
+            .category-item { padding: 12px 16px; }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .container { 
+                background: #1f2937;
+                color: #f9fafb;
+            }
+            .header { 
+                background: #1f2937;
+                border-bottom-color: #374151;
+            }
+            .form-input, .form-select {
+                background: #374151;
+                border-color: #4b5563;
+                color: #f9fafb;
+            }
+        }
+        
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* Focus indicators */
+        .touch-target:focus,
+        .form-input:focus,
+        .btn-primary:focus,
+        .btn-secondary:focus {
+            outline: 2px solid #3B82F6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Demo Note -->
+        <div class="demo-note">
+            <i class="fas fa-mobile-alt"></i> <strong>Mobile UI Improved</strong> - Professional icons, better touch targets, and mobile-first design
+        </div>
+        
+        <div class="step-indicator">
+            <i class="fas fa-check-circle"></i> MOBILE UI ENHANCED
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <a href="#" class="back-btn touch-target" role="button" aria-label="Go back">
+                <i class="fas fa-chevron-left"></i> Back
+            </a>
+            <h1 class="title">Add Expense</h1>
+            <button class="add-btn touch-target" onclick="showAddExpense()" aria-label="Add new expense">
+                <i class="fas fa-plus"></i> Add
+            </button>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <h2 class="section-title">Add Expense</h2>
+            <p class="section-subtitle">Track expenses and update job profitability</p>
+            
+            <!-- Receipt Capture Option -->
+            <button class="scan-receipt-button" onclick="showCamera()" aria-label="Scan receipt to auto-fill expense">
+                <div class="scan-icon">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <div class="scan-text">
+                    <h3>Scan Receipt</h3>
+                    <p>Auto-fill from photo</p>
+                </div>
+            </button>
+            
+            <div style="display: flex; align-items: center; margin: 24px 0; gap: 16px;">
+                <div style="flex: 1; height: 1px; background: #D4D4D4;"></div>
+                <span style="color: #737373; font-size: 13px;">or enter manually</span>
+                <div style="flex: 1; height: 1px; background: #D4D4D4;"></div>
+            </div>
+            
+            <!-- Manual Form -->
+            <form id="expense-form">
+                <div class="form-group">
+                    <label class="form-label" for="job-select">
+                        <i class="fas fa-home" style="margin-right: 4px; color: #6B7280;"></i>
+                        Job *
+                    </label>
+                    <select class="form-select" id="job-select" required>
+                        <option value="">Select job</option>
+                        <option value="job-1" selected>Smith Residence Roof Replacement</option>
+                        <option value="job-2">Johnson Commercial Repair</option>
+                        <option value="job-3">Davis Storm Damage</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="vendor-input">
+                        <i class="fas fa-store" style="margin-right: 4px; color: #6B7280;"></i>
+                        Vendor *
+                    </label>
+                    <input type="text" class="form-input" id="vendor-input" placeholder="Enter vendor name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="amount-input">
+                        <i class="fas fa-dollar-sign" style="margin-right: 4px; color: #6B7280;"></i>
+                        Amount *
+                    </label>
+                    <input type="number" class="form-input" id="amount-input" placeholder="0.00" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="category-select">
+                        <i class="fas fa-tags" style="margin-right: 4px; color: #6B7280;"></i>
+                        Category *
+                    </label>
+                    <select class="form-select" id="category-select" required>
+                        <option value="">Select category</option>
+                        <option value="materials">🔨 Materials</option>
+                        <option value="labor">👷 Labor</option>
+                        <option value="equipment">🧰 Equipment</option>
+                        <option value="permits">📋 Permits</option>
+                        <option value="fuel">⛽ Fuel</option>
+                        <option value="food">🍕 Food</option>
+                        <option value="other">📦 Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="notes-input">
+                        <i class="fas fa-sticky-note" style="margin-right: 4px; color: #6B7280;"></i>
+                        Notes (Optional)
+                    </label>
+                    <textarea class="form-input" id="notes-input" placeholder="Add any additional details..." rows="3" style="resize: vertical; min-height: 80px;"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 16px; margin-top: 32px;">
+                    <button type="button" class="btn-secondary" onclick="goBack()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i> Add Expense
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Camera Modal -->
+    <div class="modal" id="camera-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-size: 20px; font-weight: 600; color: #262626;">
+                    <i class="fas fa-camera" style="margin-right: 8px; color: #3B82F6;"></i>
+                    Capture Receipt
+                </h3>
+                <button class="close-btn" onclick="hideCamera()" aria-label="Close camera">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="camera-preview">
+                <div class="camera-guide">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div style="position: absolute; bottom: 16px; color: rgba(255,255,255,0.8); font-size: 14px;">
+                    Position receipt within frame
+                </div>
+            </div>
+            
+            <div class="camera-controls">
+                <button class="camera-btn gallery-btn" aria-label="Open gallery">
+                    <i class="fas fa-images"></i>
+                </button>
+                <button class="camera-btn capture-btn" onclick="captureReceipt()" aria-label="Capture photo">
+                    <div style="width: 20px; height: 20px; background: #ccc; border-radius: 50%;"></div>
+                </button>
+                <button class="camera-btn flash-btn" aria-label="Toggle flash">
+                    <i class="fas fa-bolt"></i>
+                </button>
+            </div>
+            
+            <p style="text-align: center; color: #737373; font-size: 13px; margin-top: 8px;">
+                Tap the capture button to take a photo
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        function showCamera() {
+            document.getElementById('camera-modal').classList.add('show');
+        }
+        
+        function hideCamera() {
+            document.getElementById('camera-modal').classList.remove('show');
+        }
+        
+        function captureReceipt() {
+            // Simulate capture and OCR processing
+            setTimeout(() => {
+                hideCamera();
+                // Auto-fill form with OCR results
+                document.getElementById('vendor-input').value = 'Home Depot';
+                document.getElementById('amount-input').value = '127.45';
+                document.getElementById('category-select').value = 'materials';
+                document.getElementById('notes-input').value = 'Auto-filled from receipt: roofing supplies';
+                
+                alert('📸 Receipt captured and processed!\n\n✅ Vendor: Home Depot\n✅ Amount: $127.45\n✅ Category: Materials\n🤖 92% confidence');
+            }, 1500);
+        }
+        
+        function showAddExpense() {
+            // Simulate navigation to add expense
+            alert('Navigate to Add Expense screen');
+        }
+        
+        function goBack() {
+            alert('Navigate back to previous screen');
+        }
+        
+        // Handle form submission
+        document.getElementById('expense-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const vendor = document.getElementById('vendor-input').value.trim();
+            const amount = document.getElementById('amount-input').value;
+            const category = document.getElementById('category-select').value;
+            
+            if (!vendor || !amount || !category) {
+                alert('⚠️ Please fill in all required fields');
+                return;
+            }
+            
+            alert(`✅ Expense added successfully!\n\n${vendor}: $${amount}\n📊 Profit margin updated\n🎯 Mobile-optimized experience`);
+        });
+        
+        // Close modal when clicking outside
+        document.getElementById('camera-modal').addEventListener('click', function(e) {
+            if (e.target === this) hideCamera();
+        });
+        
+        // Keyboard navigation support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideCamera();
+            }
+        });
+        
+        console.log('🎉 Mobile UI Enhanced Demo Ready!');
+        console.log('✨ Features: Professional icons, 44px touch targets, smooth animations');
+        console.log('📱 Try: Scan Receipt → Camera interface → Auto-fill form');
+    </script>
+</body>
+</html>
